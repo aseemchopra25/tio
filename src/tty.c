@@ -2048,7 +2048,7 @@ GList *tty_search_for_serial_devices(void)
             .path = devicePath,
             .tid = g_strdup(tid),
             .uptime = uptime,
-            .driver = g_strdup(vendorName),
+            .driver = g_strdup(vendorName ?: ""),
             .description = g_strdup(productName ?: vendorName ?: "")
         };
 
