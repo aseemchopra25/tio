@@ -73,7 +73,9 @@ extern const char *device_name;
 extern bool interactive_mode;
 
 void stdout_configure(void);
+void stdout_restore(void);
 void stdin_configure(void);
+void stdin_restore(void);
 void tty_configure(void);
 void tty_reconfigure(void);
 int tty_connect(void);

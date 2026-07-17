@@ -1149,8 +1149,16 @@ void handle_command_sequence(char input_char, char *output_char, bool *forward)
     previous_char = input_char;
 }
 
+static bool stdin_configured = false;
+static bool stdout_configured = false;
+
 void stdin_restore(void)
 {
+    if (!stdin_configured)
+    {
+        return;
+    }
+
     tcsetattr(STDIN_FILENO, TCSANOW, &stdin_old);
 }
 
@@ -1164,6 +1172,8 @@ void stdin_configure(void)
         tio_error_printf("Saving current stdin settings failed");
         exit(EXIT_FAILURE);
     }
+
+    stdin_configured = true;
 
     /* Prepare new stdin settings */
     memcpy(&stdin_new, &stdin_old, sizeof(stdin_old));
@@ -1189,6 +1199,11 @@ void stdin_configure(void)
 
 void stdout_restore(void)
 {
+    if (!stdout_configured)
+    {
+        return;
+    }
+
     tcsetattr(STDOUT_FILENO, TCSANOW, &stdout_old);
 
     // If terminal is vt100
@@ -1196,7 +1211,8 @@ void stdout_restore(void)
     {
       // Disable DEC Special Graphics character set just in case it was randomly
       // enabled by noise from serial device.
-      putchar('\017');
+      // Use write() so this stays async-signal-safe (stdout is unbuffered).
+      write(STDOUT_FILENO, "\017", 1);
     }
 }
 
@@ -1210,6 +1226,8 @@ void stdout_configure(void)
         tio_error_printf("Saving current stdio settings failed");
         exit(EXIT_FAILURE);
     }
+
+    stdout_configured = true;
 
     /* Prepare new stdout settings */
     memcpy(&stdout_new, &stdout_old, sizeof(stdout_old));

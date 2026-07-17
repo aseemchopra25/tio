@@ -23,24 +23,47 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#include <unistd.h>
 #include <errno.h>
 #include "error.h"
 #include "print.h"
 #include "misc.h"
 #include "tty.h"
 
+static void signal_write(const char *message, size_t length)
+{
+    ssize_t unused = write(STDERR_FILENO, message, length);
+    (void) unused;
+}
+
 static void signal_handler(int signum)
 {
+    /* Only async-signal-safe functions may be called here. tio_printf()
+     * takes the stdio lock which another thread may hold when the signal
+     * arrives, and exit() runs the atexit() handlers which are not
+     * reentrant either; both can deadlock or corrupt state. */
     switch (signum)
     {
         case SIGHUP:
-            tio_printf("Received SIGHUP signal!");
+        {
+            static const char message[] = "\r\nReceived SIGHUP signal\r\n";
+            signal_write(message, sizeof(message) - 1);
             break;
+        }
         case SIGINT:
-            tio_printf("Received SIGINT signal!");
+        {
+            static const char message[] = "\r\nReceived SIGINT signal\r\n";
+            signal_write(message, sizeof(message) - 1);
             break;
+        }
     }
-    exit(EXIT_FAILURE);
+
+    /* Restore terminal settings in reverse order of configuration, as
+     * the atexit() handlers would (tcsetattr() is async-signal-safe) */
+    stdout_restore();
+    stdin_restore();
+
+    _exit(EXIT_FAILURE);
 }
 
 void signal_handlers_install(void)
