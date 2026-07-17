@@ -75,16 +75,16 @@ ssize_t fs_read_file_stripped(char *buf, size_t bufsiz, const char *format, ...)
     {
         return -1;
     }
-    ssize_t length = fread(buf, 1, bufsiz - 1, file);
-    if (length == -1)
+    size_t length = fread(buf, 1, bufsiz - 1, file);
+    if (ferror(file))
     {
         fclose(file);
         return -1;
     }
+    buf[length] = '\0'; // Make sure to null-terminate the string
 
     // Strip any newline
     buf[strcspn(buf, "\n")] = 0;
-    buf[length] = '\0'; // Make sure to null-terminate the string
 
     fclose(file);
 
