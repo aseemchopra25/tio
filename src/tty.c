@@ -1456,13 +1456,15 @@ static bool is_serial_device(const char *format, ...)
 
     if (fstat(fd, &st) == -1)
     {
-        return false;
+        status = false;
+        goto error;
     }
 
     // Make sure it is a character device
     if ((st.st_mode & S_IFMT) != S_IFCHR)
     {
-        return false;
+        status = false;
+        goto error;
     }
 
     // Make sure it is a tty
