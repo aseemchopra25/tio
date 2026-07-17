@@ -1843,6 +1843,8 @@ GList *tty_search_for_serial_devices(void)
         }
     }
 
+    closedir(dir);
+
     if (g_list_length(device_list) == 0)
     {
         // Return NULL if no serial devices found
@@ -1851,8 +1853,6 @@ GList *tty_search_for_serial_devices(void)
 
     // Sort device list device with respect to uptime
     device_list = g_list_sort(device_list, compare_uptime);
-
-    closedir(dir);
 
     return device_list;
 }
@@ -2149,6 +2149,8 @@ GList *tty_search_for_serial_devices(void)
         }
     }
 
+    closedir(dir);
+
     if (g_list_length(device_list) == 0)
     {
         // Return NULL if no serial devices found
@@ -2157,8 +2159,6 @@ GList *tty_search_for_serial_devices(void)
 
     // Sort device list device with respect to uptime
     device_list = g_list_sort(device_list, compare_uptime);
-
-    closedir(dir);
 
     return device_list;
 }
