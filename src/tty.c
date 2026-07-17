@@ -42,6 +42,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <float.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/param.h>
@@ -2201,7 +2202,7 @@ void tty_search(void)
 {
     GList *iter;
     device_t *device = NULL;
-    double uptime_minimum = 0;
+    double uptime_minimum = DBL_MAX;
     bool no_new = true;
 
     switch (option.auto_connect)
