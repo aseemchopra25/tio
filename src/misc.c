@@ -24,6 +24,7 @@
 #include <string.h>
 #include <poll.h>
 #include <sys/wait.h>
+#include <fcntl.h>
 #include <fnmatch.h>
 #include <regex.h>
 #include <errno.h>
@@ -210,8 +211,16 @@ int execute_shell_command(int fd, const char *command)
 
         tio_printf("Executing shell command '%s'", command);
 
-        // Redirect stdout and stderr to the file descriptor
-        if (dup2(fd, STDOUT_FILENO) == -1 || dup2(fd, STDERR_FILENO) == -1)
+        // The device descriptor is non-blocking; standard tools expect
+        // blocking I/O on their standard streams
+        int flags = fcntl(fd, F_GETFL);
+        if (flags != -1)
+        {
+            fcntl(fd, F_SETFL, flags & ~O_NONBLOCK);
+        }
+
+        // Redirect stdin, stdout and stderr to the file descriptor
+        if (dup2(fd, STDIN_FILENO) == -1 || dup2(fd, STDOUT_FILENO) == -1 || dup2(fd, STDERR_FILENO) == -1)
         {
             tio_error_print("dup2() failed (%s)", strerror(errno));
             exit(EXIT_FAILURE);
@@ -230,7 +239,11 @@ int execute_shell_command(int fd, const char *command)
         // Parent process
 
         // Wait for the child process to finish
-        waitpid(pid, &status, 0);
+        if (waitpid(pid, &status, 0) == -1)
+        {
+            tio_error_printf("waitpid() failed (%s)", strerror(errno));
+            return -1;
+        }
 
         if (WIFEXITED(status))
         {
