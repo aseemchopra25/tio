@@ -1991,12 +1991,6 @@ GList *tty_search_for_serial_devices(void)
             continue;  /* Skip devices without a path */
         }
 
-        /* Update length of longest device name string */
-        listing_device_name_length_max =
-            strlen(devicePath) > listing_device_name_length_max
-            ? strlen(devicePath)
-            : listing_device_name_length_max;
-
         /* Calculate uptime */
         uptime = get_current_time() - fs_get_creation_time(devicePath);
 
@@ -2029,6 +2023,25 @@ GList *tty_search_for_serial_devices(void)
 
             IOObjectRelease(usbDevice);
         }
+
+        /* Do not add devices excluded by exclude patterns */
+        if (match_patterns(devicePath, option.exclude_devices) ||
+            match_patterns(vendorName ?: "", option.exclude_drivers) ||
+            match_patterns(tid, option.exclude_tids))
+        {
+            free(devicePath);
+            free(locationID);
+            free(productName);
+            free(vendorName);
+            IOObjectRelease(device);
+            continue;
+        }
+
+        /* Update length of longest device name string */
+        listing_device_name_length_max =
+            strlen(devicePath) > listing_device_name_length_max
+            ? strlen(devicePath)
+            : listing_device_name_length_max;
 
         /* Create device structure */
         device_t *device_info = g_new0(device_t, 1);
