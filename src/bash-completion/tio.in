@@ -16,7 +16,7 @@ _tio()
           -s --stopbits \
           -p --parity \
           -o --output-delay \
-          -o --output-line-delay \
+          -O --output-line-delay \
              --line-pulse-duration \
           -a --auto-connect \
              --exclude-devices \
@@ -24,7 +24,7 @@ _tio()
              --exclude-tids \
           -n --no-reconnect \
           -e --local-echo \
-          -l --log \
+          -L --log \
              --log-file \
              --log-directory \
              --log-append \
@@ -33,7 +33,7 @@ _tio()
           -t --timestamp \
              --timestamp-format \
              --timestamp-timeout \
-          -L --list \
+          -l --list \
           -c --color \
           -S --socket \
              --input-mode \
@@ -70,7 +70,7 @@ _tio()
             return 0
             ;;
         -p | --parity)
-            COMPREPLY=( $(compgen -W "even odd none" -- ${cur}) )
+            COMPREPLY=( $(compgen -W "even odd none mark space" -- ${cur}) )
             return 0
             ;;
         -o | --output-delay)
@@ -82,7 +82,7 @@ _tio()
             return 0
             ;;
         -a | --auto-connect)
-            COMPREPLY=( $(compgen -W "new latest none" -- ${cur}) )
+            COMPREPLY=( $(compgen -W "new latest direct" -- ${cur}) )
             return 0
             ;;
         -m | --map)
