@@ -664,10 +664,19 @@ int xymodem_send(int sio, const char *filename, modem_mode_t mode)
         tio_error_print("Could not open file");
         return ERR;
     }
-    fstat(fd, &stat);
+    if (fstat(fd, &stat) < 0) {
+        close(fd);
+        tio_error_print("Could not stat file");
+        return ERR;
+    }
     len = stat.st_size;
+    if (len == 0) {
+        close(fd);
+        tio_error_print("Could not send empty file");
+        return ERR;
+    }
     buf = mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0);
-    if (!buf) {
+    if (buf == MAP_FAILED) {
         close(fd);
         tio_error_print("Could not mmap file");
         return ERR;
