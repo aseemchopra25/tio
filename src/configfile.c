@@ -558,6 +558,8 @@ static void config_file_process(const char *filename, GString *buffer, GList **i
             g_error_free(error);
             exit(EXIT_FAILURE);
         }
+
+        g_key_file_free(keyfile);
     }
 
     FILE *file = fopen(filename, "r");
