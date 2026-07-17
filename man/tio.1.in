@@ -552,6 +552,12 @@ Set output character delay
 Set output line delay
 .IP "\fBline-pulse-duration"
 Set line pulse duration
+.IP "\fBexclude-devices"
+Exclude devices by pattern ('*' and '?' supported)
+.IP "\fBexclude-drivers"
+Exclude drivers by pattern ('*' and '?' supported)
+.IP "\fBexclude-tids"
+Exclude topology IDs by pattern ('*' and '?' supported)
 .IP "\fBno-reconnect"
 Do not reconnect
 .IP "\fBlog"
