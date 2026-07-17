@@ -177,7 +177,7 @@ char* fs_search_directory(const char *dir_path, const char *dirname)
 double fs_get_creation_time(const char *path)
 {
     struct statx stx;
-    int fd = open(path, O_RDONLY);
+    int fd = open(path, O_RDONLY | O_NONBLOCK | O_NOCTTY);
     if (fd == -1)
     {
         return -1;
