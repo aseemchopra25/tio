@@ -281,6 +281,11 @@ static int api_read(lua_State *L)
     int size = luaL_checkinteger(L, 1);
     int timeout = lua_tointeger(L, 2);
 
+    if (size <= 0)
+    {
+        return luaL_error(L, "Invalid read size: %d", size);
+    }
+
     if (timeout == 0)
     {
         timeout = -1; // Wait forever
