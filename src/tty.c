@@ -343,6 +343,10 @@ void *tty_stdin_input_thread(void *arg)
                 continue;
             }
             tio_warning_printf("Could not read from stdin (%s)", strerror(errno));
+
+            // Persistent read error - stop reading and signal EOF in read end
+            close(pipefd[1]);
+            pthread_exit(0);
         }
         else if (byte_count == 0)
         {
@@ -592,21 +596,28 @@ static int tio_readln(void)
     /* Read line, accept BS and DEL as rubout characters */
     for (p = line ; p < &line[PATH_MAX-1]; )
     {
-        if (read(pipefd[0], p, 1) > 0)
+        ssize_t status = read(pipefd[0], p, 1);
+        if (status <= 0)
         {
-            if (*p == 0x08 || *p == 0x7f)
+            if ((status < 0) && (errno == EINTR))
             {
-                if (p > line)
-                {
-                    write(STDOUT_FILENO, "\b \b", 3);
-                    p--;
-                }
                 continue;
             }
-            write(STDOUT_FILENO, p, 1);
-            if (*p == '\r') break;
-            p++;
+            /* EOF or read error - return what has been read so far */
+            break;
         }
+        if (*p == 0x08 || *p == 0x7f)
+        {
+            if (p > line)
+            {
+                write(STDOUT_FILENO, "\b \b", 3);
+                p--;
+            }
+            continue;
+        }
+        write(STDOUT_FILENO, p, 1);
+        if (*p == '\r') break;
+        p++;
     }
     *p = 0;
     return (p - line);
