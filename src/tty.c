@@ -2197,6 +2197,17 @@ void list_serial_devices(void)
     list_serial_devices_by_path();
 }
 
+static void device_name_set(const char *path)
+{
+    static char *device_name_owned = NULL;
+
+    /* Keep our own copy - the device list strings are freed on every
+     * search_reset() while device_name may still be in use. */
+    g_free(device_name_owned);
+    device_name_owned = g_strdup(path);
+    device_name = device_name_owned;
+}
+
 void tty_search(void)
 {
     GList *iter;
@@ -2233,7 +2244,7 @@ void tty_search(void)
                     if (device->uptime < uptime_minimum)
                     {
                         // Match found -> update device
-                        device_name = device->path;
+                        device_name_set(device->path);
                         no_new = false;
                         break;
                     }
@@ -2252,7 +2263,7 @@ void tty_search(void)
                 // Get latest registered device (smallest uptime)
                 GList *last = g_list_last(device_list);
                 device = last->data;
-                device_name = device->path;
+                device_name_set(device->path);
             }
             return;
 
@@ -2282,7 +2293,7 @@ void tty_search(void)
                     if (strcmp(device->tid, device_name) == 0)
                     {
                         // Topology ID match found -> use corresponding device name
-                        device_name = device->path;
+                        device_name_set(device->path);
 
                         return;
                     }
