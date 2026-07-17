@@ -79,6 +79,7 @@ int log_open(const char *filename)
             }
 
             asprintf(&dir_plus_automatic_filename, "%s/%s", option.log_directory, automatic_filename);
+            free(automatic_filename);
             filename = dir_plus_automatic_filename;
         }
         else
